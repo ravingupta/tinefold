@@ -53,12 +53,18 @@ export function HomePage() {
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
+    const text = await f.text();
+    // graph.md is a one-way export: it holds the chosen path only, not the event log a brainstorm is rebuilt from.
+    if (text.startsWith("# graph.md:") || /graph.*\.md$/i.test(f.name)) {
+      setError("graph.md is a plan for a coding agent, not a saved brainstorm, so it can't be imported. To move a brainstorm, open it and click Export (.json), then import that file here.");
+      return;
+    }
     try {
-      const data = JSON.parse(await f.text());
+      const data = JSON.parse(text);
       if (!Array.isArray(data)) throw new Error("not a list of events");
       await load(data, "import");
     } catch {
-      setError("That file isn't a tinefold export. Exports are .json files made with the Export button.");
+      setError("That file isn't a tinefold export. Exports are .json files made with the Export (.json) button on a brainstorm.");
     }
   };
 
@@ -107,7 +113,17 @@ export function HomePage() {
           <Button size="sm" variant="ghost" busy={busy === "import"} onClick={() => fileRef.current?.click()}>
             Import a file
           </Button>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json,.md"
+            aria-label="Import a brainstorm file"
+            className="hidden"
+            onChange={(e) => {
+              void onFile(e.target.files?.[0]);
+              e.target.value = ""; // the same file can be picked again
+            }}
+          />
         </div>
         {graphs === null ? null : graphs.length === 0 ? (
           <p className="mt-3 max-w-[60ch] text-[14px] text-ink-2">

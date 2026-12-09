@@ -263,14 +263,14 @@ function RootHeader({ onWrite, onLog, view, onView, onFocus, lens, onLens, compa
         <Button size="sm" variant="ghost" onClick={onLog} title="Nerd panel: every prompt sent to the AI for this brainstorm and the raw replies.">
           AI log
         </Button>
-        <Button size="sm" variant="ghost" onClick={exportJson} title="Download the full event log. Import it on any machine to get this exact brainstorm back.">
-          Export
+        <Button size="sm" variant="ghost" onClick={exportJson} title="Download the whole brainstorm as a .json file. Import a file on the home page brings this exact brainstorm back, on any machine.">
+          Export (.json)
         </Button>
         <Button
           size="sm"
           variant="ghost"
           onClick={exportGraphMd}
-          title="Download the chosen path as graph.md: a plan a coding agent can run, one node per problem, with your checks. Made by code, not by the AI; a problem without a check is listed as unresolved."
+          title="Download the chosen path as graph.md: a plan a coding agent can run, one node per problem, with your checks. Made by code, not by the AI; a problem without a check is listed as unresolved. One-way: it is for an agent to read and cannot be imported back; use Export (.json) for that."
         >
           Export graph.md
         </Button>
