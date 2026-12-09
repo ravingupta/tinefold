@@ -28,8 +28,8 @@ describe("checks, outline view", () => {
     await waitFor(() => expect(screen.getByText("6 of 25 problems have a check.")).toBeTruthy());
     expect(screen.getByText("A reload shows the same tree with no network.")).toBeTruthy();
 
-    // Removing it brings the badge back.
-    fireEvent.click(screen.getByRole("button", { name: "Edit the check for Storage model" }));
+    // Removing it brings the badge back. (The editor closes a tick after the save lands.)
+    fireEvent.click(await screen.findByRole("button", { name: "Edit the check for Storage model" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(screen.getByText("5 of 25 problems have a check.")).toBeTruthy());
   });
