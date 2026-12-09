@@ -36,6 +36,7 @@ import {
   StaleCheckOutput,
 } from "../schema/expansion";
 import {
+  CHECK_MAX_LENGTH,
   ROOT_NODE_ID,
   type DocType,
   type DocumentEntry,
@@ -65,6 +66,7 @@ import {
   type DecisionSummary,
 } from "../select/views";
 import type { StorageAdapter } from "../storage/types";
+import { graphMd, runGraph, type RunGraph } from "../export/graphmd";
 import { ulid } from "./ids";
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -125,6 +127,10 @@ export interface Session {
     tree(): TreeNode;
     assumptions(): AssumptionEntry[];
     documents(): DocumentEntry[];
+    /** The chosen path as a graph an agent can run: nodes, dependencies, waves, checks. */
+    runGraph(): RunGraph;
+    /** runGraph() rendered as graph.md. Code only: no provider call, same output for the same log. */
+    graphMd(): string;
     lastTokens(): number;
   };
   /** The brainstorm's short display name. */
@@ -132,6 +138,8 @@ export interface Session {
   /** Set the name. A user's name is never replaced by an automatic one. */
   rename(name: string): Promise<void>;
   addComment(text: string): Promise<void>;
+  /** Set the check (definition of done) on a problem or the root. Empty text removes it. */
+  setCheck(nodeId: string, text: string): Promise<void>;
   selectSolution(problemNodeId: string, solutionNodeId: string | null): Promise<void>;
   answerClarification(nodeId: string, answer: { itemId?: string; freeText?: string }): Promise<void>;
   approveRootRewrite(statement: string, mergedCommentIds: string[]): Promise<void>;
@@ -217,6 +225,7 @@ export async function openSession(graphId: string, opts: SessionOptions): Promis
   try {
     g = snap ? (snap.snapshot as Graph) : null;
     if (g && !g.documents) g = { ...g, documents: {} };
+    if (g && !g.checks) g = { ...g, checks: {} };
     const tail = await opts.storage.readEvents(graphId, (snap?.seq ?? 0) + 1);
     for (const e of tail) g = reduce(g, GraphEvent.parse(e));
   } catch {
@@ -267,6 +276,8 @@ class GraphSession implements Session {
     tree: () => renderTree(this.g),
     assumptions: () => assumptions(this.g),
     documents: () => Object.values(this.g.documents ?? {}).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    runGraph: () => runGraph(this.g),
+    graphMd: () => graphMd(this.g),
     lastTokens: () => this.tokensLast,
   };
 
@@ -368,6 +379,14 @@ class GraphSession implements Session {
     const t = text.trim();
     if (!t) throw new EngineError("ValidationFailed", "comment is empty");
     await this.dispatch({ type: "CommentAdded", payload: { commentId: this.id(), text: t } });
+  }
+
+  async setCheck(nodeId: string, text: string): Promise<void> {
+    if (kindOf(this.g, nodeId) !== "problem") throw new EngineError("ValidationFailed", "only a problem carries a check");
+    const t = text.trim();
+    if (t.length > CHECK_MAX_LENGTH) throw new EngineError("ValidationFailed", `a check is at most ${CHECK_MAX_LENGTH} characters`);
+    if (t === (this.g.checks?.[nodeId]?.text ?? "")) return;
+    await this.dispatch({ type: "CheckSet", payload: { nodeId, text: t } });
   }
 
   async selectSolution(problemNodeId: string, solutionNodeId: string | null): Promise<void> {

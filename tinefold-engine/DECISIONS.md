@@ -131,3 +131,20 @@ Long problem statements made poor headings and list entries, so each graph now h
 
 ### D27. In renderTree, the root's title is the name
 The root `TreeNode` now has `title` = the name and `summary` = the full statement. Every client view that already shows title over summary (canvas card, inspector, outline) gets the new layout without its own logic. `GraphListing` gains an optional `statement`, and its `title` is now the name. `OverviewPart` gains `name`.
+
+## Checks and graph.md (0.6.0)
+
+### D28. A check is its own event, on the node
+A check is the user's definition of done for a problem. Node versions are immutable and written by the model, so the check is not a field on a version: it is a new event, `CheckSet {nodeId, text}`, folded into a `checks` map on the snapshot (the same way `documents` was added, so older snapshots open with an empty map). It hangs on the node, not the version, so rewriting a problem's text keeps its check. Empty text removes it. `NodePorted` copies the source problem's check to the copy, because a reused problem is the same problem.
+
+### D29. Only problems carry a check, and only the user writes one
+A problem is "what must be true"; an option is "how". The check belongs to the problem (the root included), and the reducer rejects one on an option or a question. No prompt asks a model for a check and the export never fills one in: a check the model wrote for its own plan proves nothing. A missing check is exported as `unresolved`.
+
+### D30. Checks stay out of every hash
+A check is not sent to the model during expansion, so it is not in `ExpansionInputs`, `contextHash` or `graphHash`. Setting one marks nothing stale and does not invalidate a cached document.
+
+### D31. graph.md is rendered by code from renderTree
+`runGraph()` walks `renderTree()`, so the export is exactly the chosen path the client shows. Mapping from the AND-OR graph: each problem on the chosen path is one node (`n1` is the root, `n1.2` its second sub-problem); it depends on every sub-problem of its chosen option; unchosen options are listed by title as `rejected`; questions and answers are context, not nodes. Kinds: `work` (a leaf, or a chosen option with nothing below it), `join` (waits for sub-problems), `open` (no choice yet). Waves are computed by code (a node's wave is one more than its deepest dependency); an open node and everything waiting on it has no wave and is listed as waiting for a person. `input` and `output` are derived wording, not authored fields. The file carries a short "How to run" section so it works on its own. `GRAPH_MD_FORMAT` names the layout; bump it when the text changes shape.
+
+### D32. needsCheck waits for a decision
+`TreeNode.needsCheck` is true only for an active problem that is decided (a chosen option or a leaf) and has no check. An undecided problem is not flagged, so a new brainstorm is not covered in badges; the check field is still available on it.

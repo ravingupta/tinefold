@@ -9,7 +9,7 @@ import {
   StaleVerdict,
   Tokens,
 } from "./common";
-import { ClarificationOption, DocType } from "./graph";
+import { CHECK_MAX_LENGTH, ClarificationOption, DocType } from "./graph";
 
 /** One generated item as it appears in the log: content plus the ids it was assigned. */
 export const ExpansionItem = z.object({
@@ -184,6 +184,17 @@ export const DocumentGenerated = z.object({
   }),
 });
 
+/** Set, replace or (with empty text) remove the check on a problem. Typed by the user, never generated. */
+export const CheckSet = z.object({
+  ...envelope,
+  type: z.literal("CheckSet"),
+  payload: z.object({
+    /** A problem node, or ROOT_NODE_ID. */
+    nodeId: Id,
+    text: z.string().max(CHECK_MAX_LENGTH),
+  }),
+});
+
 export const GraphEvent = z.discriminatedUnion("type", [
   GraphCreated,
   GraphRenamed,
@@ -197,6 +208,7 @@ export const GraphEvent = z.discriminatedUnion("type", [
   StaleChecked,
   PrdGenerated,
   DocumentGenerated,
+  CheckSet,
 ]);
 export type GraphEvent = z.infer<typeof GraphEvent>;
 export type GraphEventType = GraphEvent["type"];

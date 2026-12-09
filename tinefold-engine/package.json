@@ -1,7 +1,7 @@
 {
   "name": "@ravingupta/tinefold-engine",
-  "version": "0.5.0",
-  "description": "Pure TypeScript engine for tinefold, an AI brainstorming tool built on an AND-OR graph: event log, rules, staleness, prompts, providers, documents.",
+  "version": "0.6.0",
+  "description": "Pure TypeScript engine for tinefold, an AI brainstorming tool built on an AND-OR graph: event log, rules, staleness, prompts, providers, documents, and a graph.md export an agent can run.",
   "keywords": [
     "brainstorming",
     "and-or-graph",

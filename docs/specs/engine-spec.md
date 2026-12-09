@@ -63,6 +63,7 @@ The event log is the source of truth. The snapshot is a cache of folding the log
 | NodePorted | sourceNodeId, targetParentVersionId, newNodeId | Copy the node and its current version under a new parent with portedFrom set; copy its selection if it had one |
 | StaleChecked | nodeVersionId, verdict (fresh, stale), reason, contextHash | Clear or confirm a yellow mark for that hash |
 | PrdGenerated | contextHash, markdown, generatedBy, tokens | Cache entry; not a graph change |
+| CheckSet | nodeId (a problem or the root), text | Set or replace the problem's check; empty text removes it. Not a graph change: no hash, staleness mark or cached document is affected |
 
 Invariants the reducer enforces, and tests assert:
 
@@ -211,6 +212,32 @@ generatePrd(snapshot) is on demand and cached. Input is the compiled context wit
 
 The prompt asks for these sections, in order: problem statement, users and scope, decisions with rationale, assumptions, open sub-problems marked TBD, non-goals, decision history. Unresolved problems are listed, never invented. The decision summary is passed verbatim and the prompt forbids contradicting it.
 
+## Checks and the graph.md export
+
+Added in 0.6.0. Decisions D28–D32 in `tinefold-engine/DECISIONS.md` give the reasons.
+
+**Check.** A problem (the root included) can carry a check: the user's definition of done, in plain text (up to 2000 characters). It is set with `session.setCheck(nodeId, text)`, which records a `CheckSet` event. The user types it; no prompt asks a model for one. It hangs on the node, so it survives a rewrite of the problem, and a ported problem keeps it. `renderTree()` exposes `check` and `needsCheck` (an active, decided problem with no check).
+
+**Run graph.** `runGraph(snapshot)` turns the chosen path into a graph an agent can run. It is built from `renderTree()`, by code, with no provider call.
+
+| AND-OR graph | Run graph |
+| --- | --- |
+| A problem on the chosen path | One node. Ids follow the path: `n1` is the root, `n1.2` its second sub-problem |
+| Its chosen option | The node's `approach` |
+| The chosen option's sub-problems | The node's `dependsOn` |
+| Unchosen options | `rejected`: titles only |
+| Questions and answers, comments, assumptions | Context for the whole graph, not nodes |
+| A problem with no choice that is not a leaf | A node of kind `open`: it cannot run, and neither can anything that waits on it |
+
+Node kinds: `work` (a leaf, or a chosen option that was not broken down), `join` (waits for its sub-problems), `open`. A node's wave is one more than its deepest dependency; nodes in the same wave do not depend on each other and can run in parallel. Open nodes and their ancestors have no wave and are listed under `blocked`.
+
+**graph.md.** `graphMd(snapshot)` renders the run graph as markdown: Goal, Context, a Summary table (nodes, with a check, check unresolved, open decisions, waves), How to run, Run order, then one section per node with `kind`, `problem`, `approach`, `rejected`, `depends_on`, `input`, `output` and `check`. Rules the tests assert:
+
+- The same log always renders the same text: no clock, no randomness, no model.
+- A node without a check is rendered as `check: unresolved`. The export never writes a check.
+- An open problem is rendered with `approach: OPEN`. The export never chooses an option.
+- A log without `CheckSet` events (any tree saved before 0.6.0) loads and exports.
+
 ## Public API
 
 The client sees one factory and the types. Commands are async because they may call a provider; dispatch is sync because it only folds an event.
@@ -222,11 +249,13 @@ session.getSnapshot(): Graph;
 session.subscribe((snapshot) => void): Unsubscribe;
 session.select: {
   enabledSet(), staleMarks(), completeness(), decisionSummary(),
-  ancestorChain(nodeId), suggestedNext(), restartWarning()
+  ancestorChain(nodeId), suggestedNext(), restartWarning(),
+  runGraph(), graphMd()
 };
 
 // user actions: fold an event, persist it
 session.addComment(text): Promise<void>;
+session.setCheck(problemNodeId, text): Promise<void>;
 session.selectSolution(problemNodeId, solutionNodeId | null): Promise<void>;
 session.answerClarification(nodeId, itemId | { freeText }): Promise<void>;
 session.approveRootRewrite(statement, mergedCommentIds): Promise<void>;
