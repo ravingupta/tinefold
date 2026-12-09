@@ -149,6 +149,19 @@ export const DocumentEntry = z.object({
 });
 export type DocumentEntry = z.infer<typeof DocumentEntry>;
 
+/** Longest check text accepted. */
+export const CHECK_MAX_LENGTH = 2000;
+
+/**
+ * The user's definition of done for a problem: how anyone (a person or an agent) can tell it is solved.
+ * Attached to the node, not to a version, so it survives a rewrite of the problem's text.
+ */
+export const NodeCheck = z.object({
+  text: z.string().min(1).max(CHECK_MAX_LENGTH),
+  setAt: IsoTime,
+});
+export type NodeCheck = z.infer<typeof NodeCheck>;
+
 /** One brainstorming session. The snapshot: a cache of folding the event log. */
 export const Graph = z.object({
   id: Id,
@@ -177,5 +190,7 @@ export const Graph = z.object({
   prdCache: z.record(Hash, PrdCacheEntry),
   /** document key → generated document (any DocType). */
   documents: z.record(Hash, DocumentEntry).default({}),
+  /** problemNodeId (or ROOT_NODE_ID) → its check. Absent on snapshots written before checks existed. */
+  checks: z.record(Id, NodeCheck).default({}),
 });
 export type Graph = z.infer<typeof Graph>;

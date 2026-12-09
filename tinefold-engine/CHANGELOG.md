@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Checks: a problem (the root included) can carry a **check**, the user's definition of done. New event `CheckSet {nodeId, text}` (empty text removes it), snapshot field `checks`, `session.setCheck(nodeId, text)`. Typed by the user, never generated. A check sits on the node, so it survives a rewrite of the problem, and a reused (ported) problem keeps it. It is not part of any context hash: setting one marks nothing stale and keeps cached documents.
+- `TreeNode.check` and `TreeNode.needsCheck` (an active problem that is decided, by a chosen option or a leaf, and has no check yet).
+- graph.md export: `runGraph(g)` turns the chosen path into a graph an agent can run (one node per problem, `dependsOn` its chosen option's sub-problems, waves of nodes that can run in parallel, open decisions held back), and `graphMd(g)` renders it as markdown. Code only: no provider call, same text for the same log. A node without a check is exported as `unresolved`, never filled in. Also on the session: `session.select.runGraph()` and `session.select.graphMd()`.
+- **Compatibility:** logs without `CheckSet` replay unchanged, and snapshots written before 0.6.0 open with empty `checks`. A log that contains `CheckSet` does not import into 0.5.0 or earlier.
+
 ## 0.5.0
 
 - Expand again: `session.expand(nodeId, { replace: true })` asks for a fresh set of options (problem) or sub-problems (solution) on an already expanded node, the root included. No new event: a second `NodeExpanded` on the same version supersedes the earlier one. `currentChildren()`, `renderTree()`, `assumptions()` and `compileGraphContext()` follow the latest expansion; the earlier items stay in the log, and a solution chosen among them is still followed (`fromOlderVersion`). The prompt lists the replaced items and asks for different ones (prompt version `p3`); clarifying questions are off by default in a replacement round.

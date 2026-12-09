@@ -32,9 +32,21 @@ await session.checkStale(nodeId);                     // cheap model resolves ye
 const doc = await session.generateDocument({ docType: "trd" }); // prd | trd | solution | adr | brief | custom
 ```
 
-Commands: `addComment`, `selectSolution`, `answerClarification`, `expand`, `regenerate`, `checkStale`, `proposeRootRewrite`, `approveRootRewrite`, `portNode`, `generateDocument`, `exportEvents`. Selectors under `session.select`: `tree`, `completeness`, `decisionSummary`, `staleMarks`, `restartWarning`, `assumptions`, `suggestedNext`, `documents`.
+Commands: `addComment`, `setCheck`, `selectSolution`, `answerClarification`, `expand`, `regenerate`, `checkStale`, `proposeRootRewrite`, `approveRootRewrite`, `portNode`, `generateDocument`, `exportEvents`. Selectors under `session.select`: `tree`, `completeness`, `decisionSummary`, `staleMarks`, `restartWarning`, `assumptions`, `suggestedNext`, `documents`, `runGraph`, `graphMd`.
 
 Errors are `EngineError` with a `code`: `ValidationFailed`, `ProviderFailed`, `ContextTooLarge`, `SeqConflict`, `InvalidSelection`.
+
+## Checks and graph.md
+
+A problem can carry a **check**: your own definition of done. With checks in place, the chosen path exports as `graph.md`, a plan a coding agent can run node by node.
+
+```ts
+await session.setCheck(problemId, "p95 search latency is under 200 ms on the 2M-row fixture");
+const run = session.select.runGraph();   // nodes, dependsOn, waves, blocked, stats
+const md = session.select.graphMd();     // the same graph as markdown
+```
+
+Each problem on the chosen path is one node; it depends on the sub-problems of its chosen option, and nodes with no dependency between them share a wave. The export is code only: the same log always gives the same text, a missing check is written as `unresolved`, and an undecided problem is written as `OPEN`. Nothing is filled in by a model.
 
 ## Projects
 

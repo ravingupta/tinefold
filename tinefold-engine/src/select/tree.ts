@@ -60,6 +60,10 @@ export interface TreeNode {
   canRegenerate: boolean;
   /** Unanswered clarifications directly under this node. */
   openQuestions: number;
+  /** problem only: the user's definition of done, when one is written. */
+  check?: string;
+  /** An active problem that is decided (an option chosen, or a leaf) but has no check yet. */
+  needsCheck: boolean;
   children: TreeNode[];
   /** Root only: branches generated under earlier root versions, kept for reference and porting. */
   archive?: { version: number; statement: string; children: TreeNode[] }[];
@@ -103,6 +107,8 @@ export const renderTree = memo((g: Graph): TreeNode => {
       : Object.values(g.nodeVersions).filter((x) => x.nodeId === id).length;
 
     const expandable = (kind === "problem" || (kind === "solution" && state === "active")) && state !== "disabled";
+    const check = kind === "problem" ? g.checks?.[id]?.text : undefined;
+    const decided = kind === "problem" && (mainExp?.kind === "leaf" || (sel !== null && enabled.has(sel)));
     return {
       id,
       kind,
@@ -144,6 +150,8 @@ export const renderTree = memo((g: Graph): TreeNode => {
       canReexpand: expandable && mainExp !== undefined,
       canRegenerate: !isRoot && kind !== "clarification" && state !== "disabled",
       openQuestions: clarIds.filter((c) => !g.answers[c]).length,
+      check,
+      needsCheck: state === "active" && decided && check === undefined,
       children: childIds.map((c) => build(c, state, sel, c === olderSel, id)),
     };
   };

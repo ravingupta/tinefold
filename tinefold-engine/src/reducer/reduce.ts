@@ -53,6 +53,8 @@ export function reduce(snapshot: Graph | null, event: GraphEvent): Graph {
       return prdGenerated(g, event);
     case "DocumentGenerated":
       return documentGenerated(g, event);
+    case "CheckSet":
+      return checkSet(g, event);
   }
 }
 
@@ -86,6 +88,7 @@ function graphCreated(e: EventOf<"GraphCreated">): Graph {
     staleChecks: {},
     prdCache: {},
     documents: {},
+    checks: {},
   };
 }
 
@@ -249,6 +252,9 @@ function nodePorted(g: Graph, e: EventOf<"NodePorted">): Graph {
   );
 
   let next: Graph = copyNode(g, source, p.targetParentVersionId, p, e.at);
+  // A reused problem keeps its definition of done.
+  const check = g.checks?.[source.id];
+  if (check) next = { ...next, checks: { ...(next.checks ?? {}), [p.newNodeId]: { text: check.text, setAt: e.at } } };
   if (p.selection) {
     const sol = g.nodes[p.selection.sourceSolutionNodeId]!;
     next = copyNode(next, sol, p.newVersionId, p.selection, e.at);
@@ -280,6 +286,14 @@ function documentGenerated(g: Graph, e: EventOf<"DocumentGenerated">): Graph {
     ...g,
     documents: { ...(g.documents ?? {}), [p.key]: { ...p, createdAt: e.at } },
   };
+}
+
+function checkSet(g: Graph, e: EventOf<"CheckSet">): Graph {
+  const { nodeId } = e.payload;
+  if (kindOf(g, nodeId) !== "problem") fail("ValidationFailed", `${nodeId} is not a problem; only problems carry a check`, e);
+  const text = e.payload.text.trim();
+  const { [nodeId]: _removed, ...rest } = g.checks ?? {};
+  return { ...g, checks: text ? { ...rest, [nodeId]: { text, setAt: e.at } } : rest };
 }
 
 // --- helpers ---
