@@ -31,6 +31,7 @@
  *     { "type": "port", "source": "<problem or solution title>", "target": "<node title>" },
  *     { "type": "check", "node": "<title>", "verdict": "fresh" | "stale", "reason": "..." },
  *     { "type": "check-all", "reason": "..." },  // run last: marks every amber node fresh with this reason
+ *     { "type": "done-when", "node": "root" | "<problem title>", "check": "..." },  // the problem's check: your definition of done ("" removes it)
  *     { "type": "document", "docType": "prd" | "trd" | "solution" | "adr" | "brief" | "custom",
  *       "instructions": "...", "file": "path/to/existing.md" }   // attach a document you already have
  *   ]
@@ -207,6 +208,9 @@ async function run(step, i) {
         await session.generateDocument({ docType: step.docType, instructions: step.instructions, force: true });
         return;
       }
+      case "done-when":
+        await session.setCheck(resolve(step.node, "problem"), step.check ?? "");
+        return;
       case "check": {
         const node = resolve(step.node);
         mock.enqueue({ verdict: step.verdict ?? "fresh", reason: step.reason ?? "" });
@@ -237,7 +241,7 @@ const done = session.select.completeness();
 const lines = [];
 const walk = (node, depth) => {
   const mark = node.mark && node.mark !== "none" ? ` [${node.mark.toUpperCase()}: ${node.staleReasons.join("; ")}]` : "";
-  const flags = [node.selected ? "chosen" : null, node.state === "option" ? "option" : null, node.state === "disabled" ? "disabled" : null, node.canExpand ? "open" : null].filter(Boolean);
+  const flags = [node.selected ? "chosen" : null, node.state === "option" ? "option" : null, node.state === "disabled" ? "disabled" : null, node.canExpand ? "open" : null, node.check ? "has a check" : node.needsCheck ? "no check" : null].filter(Boolean);
   lines.push(`${"  ".repeat(depth)}${node.kind === "problem" ? "?" : node.kind === "solution" ? "=" : "Q"} ${node.title}${flags.length ? ` (${flags.join(", ")})` : ""}${mark}`);
   for (const c of node.children ?? []) walk(c, depth + 1);
 };
@@ -245,4 +249,6 @@ lines.push(`root v${tree.version}: ${outline.name ?? tree.title}`);
 for (const c of tree.children ?? []) walk(c, 1);
 console.log(lines.join("\n"));
 console.log(`\n${events.length} events → ${target}`);
+const stats = session.select.runGraph().stats;
+console.log(`graph.md: ${stats.nodes} node(s), ${stats.withCheck} with a check, ${stats.open} open decision(s), ${stats.waves} wave(s)`);
 console.log(`${done.unresolvedProblemIds.length} open problem(s)${tree.archive?.length ? `, ${tree.archive.length} archived branch(es)` : ""}`);

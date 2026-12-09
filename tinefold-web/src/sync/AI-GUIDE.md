@@ -194,6 +194,15 @@ A written document (PRD, technical design, ADR, …), stored as markdown.
 ```
 `key` identifies the document. Reuse an existing document's `key` to replace it, or use a new 64-hex value to add one.
 
+### CheckSet: a problem's check (its definition of done)
+```json
+"payload": { "nodeId": "<a problem's node id, or \"root\">", "text": "The import test passes on last month's export." }
+```
+A check says how anyone can tell the problem is solved. Only a `problem` node or `"root"` can carry one; an option or
+a question is rejected. A later `CheckSet` for the same node replaces the check, and `"text": ""` removes it.
+**The person writes checks.** Add or change one only when they dictate it or ask you to; never invent a check for a
+problem that has none. The graph.md export lists a problem without a check as unresolved, and that is intended.
+
 ### PrdGenerated
 An older form of a PRD document, still found in some logs. Prefer `DocumentGenerated` for new documents.
 ```json
@@ -240,6 +249,8 @@ option's current version id.
 old event: sub-problems hang from the old version id, so a new version would detach them. If the option already has
 sub-problems you want to keep, editing `title`/`summary` in place inside the original `NodeExpanded` item also loads,
 because ids are unchanged.
+
+**Record a check the person gave you.** Append a `CheckSet` with the problem's node id and their wording.
 
 **New brainstorm.** Create `brainstorms/<new id>.json` with a `GraphCreated` event (seq 1) whose `graphId` and
 `payload.graphId` both equal the new id, then any further events.

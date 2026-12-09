@@ -10,10 +10,11 @@ describe("DexieStorageAdapter contract", () => {
     for (const e of events) await db.appendEvent(e);
     await expect(db.appendEvent(events[3]!)).rejects.toBeInstanceOf(EngineError);
     expect((await db.readEvents(events[0]!.graphId)).map((e) => e.seq)).toEqual(events.map((e) => e.seq));
-    expect((await db.readEvents(events[0]!.graphId, 93)).map((e) => e.seq)).toEqual([93, 94, 95]);
+    const last = events.length;
+    expect((await db.readEvents(events[0]!.graphId, last - 2)).map((e) => e.seq)).toEqual([last - 2, last - 1, last]);
     const g = replay(events);
     await db.writeSnapshot(g.id, g, g.seq);
-    expect((await db.readSnapshot(g.id))?.seq).toBe(95);
+    expect((await db.readSnapshot(g.id))?.seq).toBe(last);
     expect((await db.listGraphs())[0]?.id).toBe(events[0]!.graphId);
     await db.deleteGraph(g.id);
     expect(await db.readSnapshot(g.id)).toBeNull();

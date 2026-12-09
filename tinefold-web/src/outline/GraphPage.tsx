@@ -247,6 +247,8 @@ function RootHeader({ onWrite, onLog, view, onView, onFocus, lens, onLens, compa
     download(`tinefold-${session.graphId}.json`, JSON.stringify(events, null, 2), "application/json");
   };
 
+  const exportGraphMd = () => download("graph.md", session.select.graphMd(), "text/markdown");
+
   return (
     <header>
       <ProjectChips graphId={session.graphId} />
@@ -263,6 +265,14 @@ function RootHeader({ onWrite, onLog, view, onView, onFocus, lens, onLens, compa
         </Button>
         <Button size="sm" variant="ghost" onClick={exportJson} title="Download the full event log. Import it on any machine to get this exact brainstorm back.">
           Export
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={exportGraphMd}
+          title="Download the chosen path as graph.md: a plan a coding agent can run, one node per problem, with your checks. Made by code, not by the AI; a problem without a check is listed as unresolved."
+        >
+          Export graph.md
         </Button>
         {!confirmDelete ? (
           <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(true)}>Delete</Button>

@@ -353,6 +353,16 @@ const Card = memo(function Card({ data, selected }: NodeProps<CardNode>) {
           )
         ) : null}
         <span className="flex-1" />
+        {n.needsCheck && (
+          <span className="rounded bg-amber-soft px-1.5 py-0.5 text-[11px] font-medium text-amber" title="Decided, but nothing says how you will know it is solved. Click the card to add a check.">
+            No check
+          </span>
+        )}
+        {n.check && (
+          <span className="rounded px-1 py-0.5 text-[11px] font-medium text-moss" title={`Check: ${n.check}`} aria-label="Has a check">
+            ✓ Check
+          </span>
+        )}
         {q.answered + q.open > 0 && (
           <button
             type="button"
