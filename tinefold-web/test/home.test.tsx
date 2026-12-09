@@ -24,3 +24,25 @@ describe("home page, example brainstorm", () => {
     await waitFor(() => screen.getByRole("button", { name: "Open the example" }));
   });
 });
+
+describe("home page, importing a file", () => {
+  it("explains that graph.md is a one-way export instead of calling it a bad file", async () => {
+    cleanup();
+    render(<HomePage />);
+    const input = await screen.findByLabelText("Import a brainstorm file");
+    const file = new File(["# graph.md: Demo\n\nformat: tinefold-graph v1\n"], "graph.md", { type: "text/markdown" });
+    fireEvent.change(input, { target: { files: [file] } });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("graph.md is a plan for a coding agent");
+    expect(alert.textContent).toContain("Export (.json)");
+  });
+
+  it("still rejects any other file that is not an event log", async () => {
+    cleanup();
+    render(<HomePage />);
+    const input = await screen.findByLabelText("Import a brainstorm file");
+    fireEvent.change(input, { target: { files: [new File(["{}"], "notes.json", { type: "application/json" })] } });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("isn't a tinefold export");
+  });
+});
