@@ -13,7 +13,7 @@ React + Vite client for tinefold-engine. This repo renders engine state and forw
 - src/app/          App shell, routes, session/settings store (sessions.ts), errors.ts, ui.tsx, icons.tsx, viewport.ts (phone gate)
 - src/storage/      DexieStorageAdapter
 - src/settings/     settings model + Settings page (keys in localStorage)
-- src/outline/      GraphPage, Tree (problem / option / question views), Rail (Progress, Comments, Assumptions), GraphContext, PhonePage (phones: progress + comments only, never the tree)
+- src/outline/      GraphPage (also the Export and Export graph.md buttons), Tree (problem / option / question views), CheckField (a problem's check: shown, added, edited; used by the outline and the Inspector), Rail (Progress, Comments, Assumptions), GraphContext, PhonePage (phones: progress + comments only, never the tree)
 - src/documents/    DocumentPanel (PRD, TRD, solution design, ADR, brief, custom)
 - src/home/         HomePage (brainstorm-first: the problem input is the hero)
 - src/tree/         TreeCanvas (React Flow + d3-hierarchy tidy layout over renderTree(); `lens` "all" | "outcome" hides unchosen options), Inspector, FocusLayer (full-screen tree with an icon strip; f enters, Esc leaves, o flips the lens)
@@ -27,6 +27,7 @@ React + Vite client for tinefold-engine. This repo renders engine state and forw
 - Layout (positions, what is folded) is presentation and lives in src/tree; what each node *is* (state, chosen, stale, canExpand) always comes from renderTree().
 - Brainstorming is the focus. Projects only combine brainstorms (overview + documents); they never change a brainstorm.
 - Two different verbs: "Regenerate options / approaches / sub-problems" is `session.expand(id, { replace: true })` (keep the card, new set below it; shown when `canReexpand`). "Rewrite this option / problem" is `session.regenerate(id)` (new text for the card itself; shown when `canRegenerate`).
+- A check is typed by the user and saved with `session.setCheck()`. Never prefill, suggest or generate one. `needsCheck`, `check` and the whole graph.md text (`session.select.graphMd()`) come from the engine.
 - Design tokens live in src/index.css (@theme). Cobalt is reserved for the chosen path; moss marks problems and sub-problems (tinted, square-cornered cards with a left spine). Options are neutral paper, rounder.
 
 ## Engine dependency

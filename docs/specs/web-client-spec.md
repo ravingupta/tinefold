@@ -82,6 +82,14 @@ Every visual state comes from a selector. The client reads the value and applies
 
 Old versions are never hidden and never editable. A selection that lives under an old version stays visible there, dimmed, so the user can see what regeneration orphaned.
 
+## Checks and the graph.md export
+
+Added with engine 0.6.0 (see "Checks and the graph.md export" in the engine spec).
+
+- A problem that is on the chosen path shows a check field (`CheckField`) in the inspector and in the outline: the check when there is one, otherwise "Add a check". The user types it and it is saved with `session.setCheck()`. The client never prefills, suggests or generates a check.
+- `needsCheck` from `renderTree()` draws a "No check" badge on a decided problem without one; a problem with a check shows "✓ Check". The progress rail shows how many problems on the chosen path have a check.
+- "Export graph.md" in the brainstorm header downloads `session.select.graphMd()` as `graph.md`. The client adds nothing to the text.
+
 ## Persistence
 
 DexieStorageAdapter implements the engine's StorageAdapter. Two tables, both keyed to allow the engine's load path (snapshot, then events above its seq).

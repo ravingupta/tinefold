@@ -34,6 +34,7 @@ The outline format is documented at the top of the script. Steps, in the order t
 | `rewrite` | Fold open comments into a new version of the problem statement (the old tree is archived) |
 | `port` | Reuse a decided problem from an earlier version under the new branch |
 | `check` / `check-all` | Record a staleness verdict on one node, or mark every amber node fresh (run last) |
+| `done-when` | A problem's check: your definition of done, used by the graph.md export. Not the same as `check`, which is about staleness |
 | `document` | Attach a markdown file you already have as a PRD, TRD, brief, ADR, solution design or custom document |
 
 Nodes are named by title (`"root"` for the problem itself). When two nodes share a title, the newest

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ROOT_NODE_ID, type TreeNode } from "@ravingupta/tinefold-engine";
 import { Button, Tag } from "../app/ui";
 import { useGraph } from "./GraphContext";
+import { CheckField } from "./CheckField";
 
 /** A problem: its questions, its options (one may be chosen), and the chosen option's breakdown. */
 export function ProblemView({ node, depth }: { node: TreeNode; depth: number }) {
@@ -34,12 +35,15 @@ export function ProblemView({ node, depth }: { node: TreeNode; depth: number }) 
             {node.isLeaf && <Tag title={node.leafReason}>Ready to build</Tag>}
             {node.portedFrom && <Tag title={`Reused from “${node.portedFrom.title}” in an earlier branch`}>Reused</Tag>}
             {node.versionCount > 1 && <Tag title="This node was regenerated">v{node.version}</Tag>}
+            {node.needsCheck && <Tag tone="amber" title="Decided, but nothing says how you will know it is solved. Add a check below.">No check</Tag>}
           </div>
           {node.summary && <p className="mt-0.5 max-w-[68ch] text-[14px] leading-relaxed text-ink-2">{node.summary}</p>}
           {node.isLeaf && node.leafReason && <p className="mt-1 text-[13px] text-ink-2">{node.leafReason}</p>}
           <StaleLine node={node} onRegenerate={regenerate} busy={!!busy[key]} />
+          {!dim && <div className="mt-2 max-w-[760px]"><CheckField node={node} /></div>}
         </header>
       )}
+      {node.isRoot && <div className="mb-4 max-w-[760px]"><CheckField node={node} /></div>}
 
       {(questions.length > 0 || options.length > 0) && (
         <div className={`tine ${node.state === "active" && (chosen || questions.length > 0) ? "is-chosen" : ""}`}>

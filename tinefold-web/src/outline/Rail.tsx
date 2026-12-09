@@ -33,6 +33,7 @@ export function Progress({ snapshot, jump: jumpProp }: { snapshot: Graph; jump?:
   const warn = session.select.restartWarning();
   const titles = (id: string) => (id === "root" ? "Pick an approach for the problem" : snapshot.nodeVersions[snapshot.nodes[id]?.currentVersionId ?? ""]?.title ?? id);
   const decisions = session.select.decisionSummary().decisions;
+  const run = session.select.runGraph().stats;
 
   return (
     <div className="space-y-6 text-[14px]">
@@ -56,6 +57,9 @@ export function Progress({ snapshot, jump: jumpProp }: { snapshot: Graph; jump?:
         </h2>
         <p className="mt-0.5 text-[13px] text-ink-2">
           {decisions.length} {decisions.length === 1 ? "decision" : "decisions"} made on the chosen path.
+        </p>
+        <p className="mt-0.5 text-[13px] text-ink-2" title="A check is your definition of done for a problem. The graph.md export lists a problem without one as unresolved.">
+          {run.withCheck} of {run.nodes} {run.nodes === 1 ? "problem has" : "problems have"} a check.
         </p>
         {done.count > 0 && (
           <ul className="mt-2 space-y-1">

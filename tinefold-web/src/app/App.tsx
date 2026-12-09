@@ -1,6 +1,8 @@
 import { useRoute, go } from "./route";
 import { useSettings } from "./sessions";
-import { TineMark } from "./ui";
+import { GitHubMark, TineMark } from "./ui";
+
+const REPO_URL = "https://github.com/ravingupta/tinefold";
 import { isDemo } from "../settings/settings";
 import { HomePage } from "../home/HomePage";
 import { GraphPage } from "../outline/GraphPage";
@@ -37,6 +39,16 @@ export function App() {
           <a href="#/projects" className={`text-[14px] ${route.name === "projects" || route.name === "project" ? "font-semibold" : "text-ink-2 hover:text-ink"}`}>Projects</a>
           <a href="#/sync" className={`hidden text-[14px] sm:inline ${route.name === "sync" ? "font-semibold" : "text-ink-2 hover:text-ink"}`}>Sync</a>
           <a href="#/settings" className={`text-[14px] ${route.name === "settings" ? "font-semibold" : "text-ink-2 hover:text-ink"}`}>Settings</a>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="tinefold on GitHub (open source)"
+            title="tinefold is open source. See the code on GitHub."
+            className="-mr-1 rounded p-1 text-ink-2 hover:bg-black/5 hover:text-ink"
+          >
+            <GitHubMark className="size-[20px]" />
+          </a>
         </div>
       </nav>
       {route.name === "home" && <HomePage />}

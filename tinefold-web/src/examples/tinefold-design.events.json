@@ -3350,5 +3350,60 @@
         "out": 50
       }
     }
+  },
+  {
+    "id": "n0276",
+    "graphId": "n0001",
+    "seq": 96,
+    "at": "2026-10-24T10:36:00.000Z",
+    "type": "CheckSet",
+    "payload": {
+      "nodeId": "n0229",
+      "text": "Export a brainstorm, import the file in a fresh browser profile, and the tree, the choices and the documents are the same."
+    }
+  },
+  {
+    "id": "n0277",
+    "graphId": "n0001",
+    "seq": 97,
+    "at": "2026-10-24T10:37:00.000Z",
+    "type": "CheckSet",
+    "payload": {
+      "nodeId": "n0136",
+      "text": "With no API key set, the whole flow works on placeholder answers: suggest, choose, break down, write a document."
+    }
+  },
+  {
+    "id": "n0278",
+    "graphId": "n0001",
+    "seq": 98,
+    "at": "2026-10-24T10:38:00.000Z",
+    "type": "CheckSet",
+    "payload": {
+      "nodeId": "n0182",
+      "text": "At 375 px wide the page shows progress and comments, and never the tree."
+    }
+  },
+  {
+    "id": "n0279",
+    "graphId": "n0001",
+    "seq": 99,
+    "at": "2026-10-24T10:39:00.000Z",
+    "type": "CheckSet",
+    "payload": {
+      "nodeId": "n0080",
+      "text": "The provider tests pass: a native structured reply and a plain-text JSON reply parse to the same expansion."
+    }
+  },
+  {
+    "id": "n0280",
+    "graphId": "n0001",
+    "seq": 100,
+    "at": "2026-10-24T10:40:00.000Z",
+    "type": "CheckSet",
+    "payload": {
+      "nodeId": "n0099",
+      "text": "After a node is regenerated, its old version, the children under it and any choice among them are still in the log."
+    }
   }
 ]

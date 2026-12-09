@@ -39,6 +39,19 @@ them), **white, rounded cards are options** (pick one). Blue is reserved for wha
   </tr>
 </table>
 
+## Run the plan with an agent
+
+A finished brainstorm is already a plan cut into parts. Two additions make it something a coding agent can run:
+
+- **A check on each problem.** Open a problem and write how you will know it is solved. You write it; the AI never does.
+- **Export graph.md.** One file with a node per problem on the chosen path. Each node waits for the sub-problems of
+  its chosen option, nodes that do not depend on each other share a wave and can run in parallel, and your checks are
+  the gates. A problem without a check is listed as `unresolved`, and an undecided one as `OPEN`: nothing is filled in.
+
+The export is plain code, with no model in the loop, so the same brainstorm always gives the same file. Put
+`graph.md` in a project folder and tell your agent to run it; the file carries its own short rules (evidence before
+confidence, three attempts and then blocked, `checks.md` and `progress.md` as memory).
+
 ## Why
 
 AI chats are good at producing a plan, but they make every decision for you in one go, and a change of mind
@@ -50,6 +63,7 @@ actually decided.
   your browser to the provider you choose (Anthropic or any OpenAI-compatible endpoint) with your own key.
 - **Event-sourced.** Every brainstorm is an append-only event log, so history, export/import and "earlier
   versions of the problem" come for free.
+- **Runnable.** The chosen path exports as `graph.md`, with your own checks as the definition of done.
 - **Demo mode.** Without a key, a mock provider gives placeholder answers, so you can explore the whole flow.
 - **Built for a big screen.** Deciding happens in the tree, on a desktop or tablet; focus mode strips away
   everything else. Phones get a read-only companion: progress and comments, never the tree.

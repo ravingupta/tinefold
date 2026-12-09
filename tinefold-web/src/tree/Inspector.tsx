@@ -3,6 +3,7 @@ import { ROOT_NODE_ID } from "@ravingupta/tinefold-engine";
 import { Button, Tag } from "../app/ui";
 import { useGraph } from "../outline/GraphContext";
 import { ClarificationView, PortControl, StaleLine } from "../outline/Tree";
+import { CheckField } from "../outline/CheckField";
 
 export function findInTree(t: TreeNode, id: string): TreeNode | undefined {
   if (t.id === id) return t;
@@ -83,6 +84,8 @@ export function Inspector({ tree, nodeId }: { tree: TreeNode; nodeId: string }) 
       </div>
 
       {n.kind === "clarification" && <ClarificationView node={n} />}
+
+      <CheckField node={n} />
 
       {n.kind === "solution" && n.state !== "disabled" && (
         <div className="flex flex-wrap gap-2">
